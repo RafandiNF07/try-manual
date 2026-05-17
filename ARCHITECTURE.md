@@ -3,7 +3,7 @@ Comprehensive guide for the FastAPI Layered Monolith Architecture
 
 DIRECTORY STRUCTURE OVERVIEW:
 ============================
-
+```
 src/
 ├── core/                    # Core utilities and configuration
 │   ├── config.py            # Application settings and environment variables
@@ -68,7 +68,7 @@ tests/
 ├── integration/             # Integration tests
 ├── fixtures/                # Test fixtures and sample data
 └── conftest.py              # Pytest configuration
-
+```
 LAYER RESPONSIBILITIES:
 ======================
 
