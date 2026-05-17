@@ -1,0 +1,94 @@
+[project]
+name = "belajar-mandiri"
+version = "0.1.0"
+description = "FastAPI Backend with Layered Monolith Architecture"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    # FastAPI framework (Diberi batas atas <1.0 untuk keamanan produksi)
+    "fastapi>=0.110.0,<1.0",
+    "uvicorn[standard]>=0.24.0,<1.0",
+    
+    # Database Core
+    "sqlalchemy>=2.0.23",
+    "alembic>=1.13.0",
+    
+    # Async support
+    "httpx>=0.25.2",
+    "aiofiles>=23.2.1",
+    
+    # Data validation
+    "pydantic>=2.5.0",
+    "pydantic-settings>=2.1.0",
+    
+    # Security (Modern Hashing & Token JWT)
+    "PyJWT[crypto]>=2.8.0", 
+    "pwdlib[argon2]>=0.2.0",            
+    "python-multipart>=0.0.6",          
+    
+    # Database Driver Modern (Psycopg 3)
+    "psycopg[binary]>=3.2.0",
+    
+    # Logging Terstruktur
+    "python-json-logger>=2.0.7",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.5.0",                       # Perbaikan versi realistis untuk Ruff
+    "mypy>=1.7.1",                       
+    "pre-commit>=3.6.0",  
+    "poethepoet>=0.24.0",               
+    "types-pyjwt", 
+]
+test = [
+    "pytest>=7.4.3",
+    "pytest-asyncio>=0.21.1",
+    "pytest-cov>=4.1.0",                 
+]
+
+# ==============================================================================
+# KONFIGURASI TOOLING (VERSI PENUH & KETAT)
+# ==============================================================================
+
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort (auto-sort imports)
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade (memaksa syntax modern Python 3.12)
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = false           # Mengikuti saran: pengetatan selective ignore
+
+# Selective override untuk library pihak ketiga yang belum memiliki type-hinting bawaan
+[[tool.mypy.overrides]]
+module = ["python_json_logger.*", "jose.*", "pwdlib.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["."]
+# Otomatis menghitung test coverage untuk folder 'src' setiap running pytest
+addopts = "--cov=src --cov-report=term-missing"
+
+[tool.poe.tasks]
+dev    = "uvicorn src.main:app --reload"
+test   = "pytest"
+lint   = "ruff check ."
+format = "ruff format ."
+type   = "mypy ."
